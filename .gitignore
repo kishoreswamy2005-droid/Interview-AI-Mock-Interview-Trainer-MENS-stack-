@@ -1,0 +1,8 @@
+node_modules/
+uploads/
+data/*.sqlite
+data/*.sqlite-journal
+*.log
+.env
+test-ats.js
+test-click.js

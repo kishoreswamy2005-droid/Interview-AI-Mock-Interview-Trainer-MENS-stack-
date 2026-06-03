@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InterviewAI – Mock Interview Trainer</title>
+  <meta name="description" content="AI-powered mock interview trainer. Upload your resume, choose a job role, and practice with a real HR-style interviewer." />
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ══════════ TOAST ══════════ -->
+<div id="toast" class="toast" aria-live="polite"></div>
+
+<!-- ══════════ AUTH ══════════ -->
+<section id="auth-section" class="page-center">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-icon">🎯</div>
+      <h1>InterviewAI</h1>
+      <p class="auth-tagline">Practice. Improve. Get Hired.</p>
+    </div>
+    <div class="tabs">
+      <button id="login-tab" class="tab-btn active">Login</button>
+      <button id="register-tab" class="tab-btn">Register</button>
+    </div>
+    <form id="login-form" class="auth-form">
+      <div class="input-group">
+        <span class="input-icon">✉</span>
+        <input type="email" id="login-email" placeholder="Email address" required autocomplete="email" />
+      </div>
+      <div class="input-group">
+        <span class="input-icon">🔒</span>
+        <input type="password" id="login-password" placeholder="Password" required autocomplete="current-password" />
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" id="login-btn">
+        <span class="btn-text">Login</span>
+        <span class="btn-spinner hidden">⏳</span>
+      </button>
+    </form>
+    <form id="register-form" class="auth-form hidden">
+      <div class="input-group">
+        <span class="input-icon">✉</span>
+        <input type="email" id="reg-email" placeholder="Email address" required autocomplete="email" />
+      </div>
+      <div class="input-group">
+        <span class="input-icon">🔒</span>
+        <input type="password" id="reg-password" placeholder="Password (min 6 characters)" required autocomplete="new-password" />
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" id="register-btn">
+        <span class="btn-text">Create Account</span>
+        <span class="btn-spinner hidden">⏳</span>
+      </button>
+    </form>
+  </div>
+</section>
+
+<!-- ══════════ DASHBOARD ══════════ -->
+<section id="dashboard" class="page hidden">
+  <nav class="navbar">
+    <div class="nav-brand">🎯 <span>InterviewAI</span></div>
+    <div class="nav-right">
+      <span class="user-email" id="nav-email"></span>
+      <button class="btn btn-ghost" id="logout-btn">Logout</button>
+    </div>
+  </nav>
+  <div class="dashboard-body">
+    <div class="dashboard-hero">
+      <h2>Ready to ace your interview?</h2>
+      <p>Practice with AI, and check how your resume scores against ATS filters.</p>
+    </div>
+
+    <!-- Dashboard Tabs -->
+    <div class="dash-tabs">
+      <button class="dash-tab active" id="tab-interview">🎙 Mock Interview</button>
+      <button class="dash-tab" id="tab-ats">📊 ATS Score Checker</button>
+    </div>
+
+    <!-- Mock Interview Panel -->
+    <div id="panel-interview">
+      <div class="setup-card card">
+        <h3>Start a Mock Interview</h3>
+        <form id="resume-form">
+          <div class="field">
+            <label for="resume-input">Upload Resume <span class="badge">PDF</span></label>
+            <div class="file-drop" id="file-drop">
+              <div class="file-drop-content" id="file-drop-content">
+                <div class="file-icon">📄</div>
+                <p>Drag &amp; drop your PDF here, or <span class="link-text">click to browse</span></p>
+                <p class="file-hint">Max 10 MB · PDF only</p>
+              </div>
+              <input type="file" id="resume-input" accept="application/pdf" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="role-input">Job Role</label>
+            <div class="input-group" style="margin:0">
+              <span class="input-icon">💼</span>
+              <input type="text" id="role-input" placeholder="e.g. Software Engineer, Data Scientist, Product Manager…" required autocomplete="off" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full btn-large" id="start-btn">
+            <span class="btn-text">▶&nbsp; Begin Interview</span>
+            <span class="btn-spinner hidden"></span>
+          </button>
+        </form>
+      </div>
+      <!-- Past interviews -->
+      <div id="past-section" class="past-section hidden">
+        <h3>Your Recent Sessions</h3>
+        <div id="past-list" class="past-list"></div>
+      </div>
+    </div>
+
+    <!-- ATS Checker Panel -->
+    <div id="panel-ats" class="hidden">
+      <div class="setup-card card">
+        <h3>ATS Resume Score Checker</h3>
+        <p style="color:var(--text2);font-size:14px;margin-bottom:20px;line-height:1.6">Upload your resume and enter the target job role. Our AI will score how well your resume would pass Applicant Tracking Systems and give you actionable tips to improve it.</p>
+        <form id="ats-form">
+          <div class="field">
+            <label for="ats-resume-input">Upload Resume <span class="badge">PDF</span></label>
+            <div class="file-drop" id="ats-file-drop">
+              <div class="file-drop-content" id="ats-file-drop-content">
+                <div class="file-icon">📄</div>
+                <p>Drag &amp; drop your PDF here, or <span class="link-text">click to browse</span></p>
+                <p class="file-hint">Max 10 MB · PDF only</p>
+              </div>
+              <input type="file" id="ats-resume-input" accept="application/pdf" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="ats-role-input">Target Job Role</label>
+            <div class="input-group" style="margin:0">
+              <span class="input-icon">💼</span>
+              <input type="text" id="ats-role-input" placeholder="e.g. Software Engineer, Data Scientist…" required autocomplete="off" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full btn-large" id="ats-check-btn">
+            <span class="btn-text">📊&nbsp; Analyse My Resume</span>
+            <span class="btn-spinner hidden"></span>
+          </button>
+        </form>
+      </div>
+
+      <!-- ATS Results -->
+      <div id="ats-results" class="hidden">
+        <!-- Score Hero -->
+        <div class="ats-hero card">
+          <div class="ats-score-wrap">
+            <svg class="ats-ring" viewBox="0 0 120 120" width="140" height="140">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="10"/>
+              <circle id="ats-ring-fill" cx="60" cy="60" r="52" fill="none" stroke="url(#atsGrad)" stroke-width="10"
+                stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="327"
+                transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)"/>
+              <defs>
+                <linearGradient id="atsGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#3b82f6"/>
+                  <stop offset="100%" stop-color="#a855f7"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="ats-score-center">
+              <div class="ats-score-num" id="ats-score-num">0</div>
+              <div class="ats-score-label">ATS Score</div>
+            </div>
+          </div>
+          <div class="ats-hero-text">
+            <div class="ats-grade" id="ats-grade">Analysing…</div>
+            <div class="ats-summary" id="ats-summary"></div>
+            <button class="btn btn-ghost" id="ats-recheck-btn" style="margin-top:14px">↺ Check Another Resume</button>
+          </div>
+        </div>
+
+        <!-- Category Breakdown -->
+        <div class="card" style="padding:24px">
+          <h3 style="margin-bottom:20px;font-size:16px">Category Breakdown</h3>
+          <div id="ats-categories" class="ats-categories"></div>
+        </div>
+
+        <!-- Keywords -->
+        <div class="ats-keywords-grid">
+          <div class="card" style="padding:24px">
+            <h3 style="margin-bottom:14px;font-size:15px;color:var(--success)">✅ Matched Keywords</h3>
+            <div id="ats-keywords-matched" class="ats-keyword-tags"></div>
+          </div>
+          <div class="card" style="padding:24px">
+            <h3 style="margin-bottom:14px;font-size:15px;color:var(--error)">❌ Missing Keywords</h3>
+            <div id="ats-keywords-missing" class="ats-keyword-tags"></div>
+          </div>
+        </div>
+
+        <!-- Tips -->
+        <div class="card" style="padding:24px;margin-bottom:32px">
+          <h3 style="margin-bottom:16px;font-size:16px">💡 Top Improvement Tips</h3>
+          <div id="ats-tips" class="ats-tips"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ INTERVIEW ══════════ -->
+<section id="interview" class="page hidden">
+  <nav class="navbar">
+    <div class="nav-brand">🎯 <span>InterviewAI</span></div>
+    <div class="nav-right">
+      <span class="progress-label" id="progress-label">Question 1 of 12</span>
+    </div>
+  </nav>
+  <div class="interview-body">
+    <!-- Progress bar -->
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <!-- HR avatar + question -->
+    <div class="hr-card card">
+      <div class="hr-header">
+        <div class="hr-avatar">👩‍💼</div>
+        <div class="hr-info">
+          <div class="hr-name">Sarah — HR Interviewer</div>
+          <div class="hr-badge" id="speaking-badge">● Speaking…</div>
+        </div>
+        <button class="btn btn-icon" id="replay-btn" title="Replay question">🔊</button>
+      </div>
+      <div class="question-box" id="question-box">
+        <p id="question-text" class="question-text">Loading question…</p>
+      </div>
+    </div>
+
+    <!-- Answer box -->
+    <div class="answer-card card">
+      <h4>Your Answer</h4>
+      <div class="answer-timer">
+        <span class="timer-icon">⏱</span>
+        <span id="timer-display">0s</span>
+      </div>
+      <textarea id="answer-text" rows="5" placeholder="Type your answer here…"></textarea>
+
+      <div class="record-section">
+        <button class="btn btn-record" id="record-btn">🎙 Record Answer</button>
+        <div class="record-status" id="record-status"></div>
+        <audio id="playback-audio" controls class="hidden" style="width:100%;margin-top:8px;border-radius:8px;"></audio>
+      </div>
+
+      <div class="answer-actions">
+        <button class="btn btn-ghost" id="skip-btn">Skip Question</button>
+        <button class="btn btn-primary" id="submit-answer-btn">Submit Answer →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ LOADING (generating questions) ══════════ -->
+<section id="loading-section" class="page-center hidden">
+  <div class="loading-card">
+    <div class="loading-spinner"></div>
+    <h3 id="loading-title">Analysing your resume…</h3>
+    <p id="loading-sub">Our AI is crafting personalised questions for you.</p>
+    <div class="loading-steps">
+      <div class="loading-step active" id="step1">📄 Reading resume</div>
+      <div class="loading-step" id="step2">🧠 Generating questions</div>
+      <div class="loading-step" id="step3">🎙 Preparing interview</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ REVIEW LOADING ══════════ -->
+<section id="review-loading" class="page-center hidden">
+  <div class="loading-card">
+    <div class="loading-spinner"></div>
+    <h3>Analysing your performance…</h3>
+    <p>Our AI is reviewing all your answers. This may take 10–20 seconds.</p>
+  </div>
+</section>
+
+<!-- ══════════ REVIEW ══════════ -->
+<section id="review" class="page hidden">
+  <nav class="navbar">
+    <div class="nav-brand">🎯 <span>InterviewAI</span></div>
+    <div class="nav-right">
+      <button class="btn btn-ghost" id="logout-btn-review">Logout</button>
+    </div>
+  </nav>
+  <div class="review-body">
+    <div class="review-header">
+      <div class="review-icon">🏆</div>
+      <h2>Interview Complete!</h2>
+      <p id="review-meta" class="review-meta"></p>
+    </div>
+    <div class="review-card card" id="review-feedback"></div>
+    <div class="review-actions">
+      <button class="btn btn-primary btn-large" id="restart-btn">🔄 Start New Interview</button>
+    </div>
+  </div>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>
